@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flight Delay Statistics</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f172a;--panel:#1e293b;--panel2:#273548;--panel3:#1a2332;--border:#334155;--text:#e2e8f0;--muted:#94a3b8;--dim:#64748b;--accent:#3b82f6;--green:#22c55e;--amber:#f59e0b;--red:#ef4444;--cyan:#06b6d4}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 32px;background:var(--panel3);border-bottom:1px solid var(--border)}
+.topbar h1{font-size:15px;font-weight:700}
+.topbar a{font-size:12px;color:var(--accent)}
+
+.dashboard{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:24px 32px;max-width:1600px;margin:0 auto}
+
+/* Summary cards */
+.summary{grid-column:span 4;display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.s-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center}
+.s-num{font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:700;color:var(--cyan)}
+.s-label{font-size:10px;color:var(--dim);margin-top:4px;text-transform:uppercase;letter-spacing:0.04em}
+
+/* Chart cards */
+.chart-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px}
+.chart-card.wide{grid-column:span 2}
+.chart-card.full{grid-column:span 4}
+.cc-title{font-size:13px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.cc-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.cc-insight{font-size:11px;color:var(--muted);margin-top:12px;padding:10px;background:rgba(59,130,246,0.05);border-radius:8px;line-height:1.6}
+
+/* Heatmap */
+.heatmap{display:grid;grid-template-columns:40px repeat(7,1fr);gap:2px}
+.hm-label{font-size:9px;color:var(--dim);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace}
+.hm-cell{aspect-ratio:1.8;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;font-family:'JetBrains Mono',monospace;font-weight:600;cursor:default;transition:transform 0.1s}
+.hm-cell:hover{transform:scale(1.15);z-index:1}
+.hm-header{font-size:10px;color:var(--muted);font-weight:600;text-align:center;padding:4px}
+
+/* Top-10 list */
+.ranking{list-style:none}
+.ranking li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--border);font-size:12px}
+.ranking li:last-child{border-bottom:none}
+.rank-num{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--dim);width:20px;text-align:center}
+.rank-city{flex:1;font-weight:500}
+.rank-bar{width:80px;height:6px;background:var(--panel2);border-radius:3px;overflow:hidden}
+.rank-fill{height:100%;border-radius:3px}
+.rank-val{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;width:45px;text-align:right}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>Flight Delay Statistics — Dashboard</h1>
+  <a href="/">← Zpět na mapu</a>
+</div>
+
+<div class="dashboard" id="dash">
+  <div style="grid-column:span 4;text-align:center;padding:40px;color:var(--dim)">Načítání...</div>
+</div>
+
+<script>
+const DOW_NAMES = ['Po','Út','St','Čt','Pá','So','Ne'];
+const MONTH_NAMES = ['Led','Úno','Bře','Dub','Kvě','Čer','Čvc','Srp','Zář','Říj','Lis','Pro'];
+
+function heatColor(rate) {
+  if (rate < 15) return {bg:'rgba(34,197,94,0.25)',text:'#22c55e'};
+  if (rate < 20) return {bg:'rgba(34,197,94,0.15)',text:'#86efac'};
+  if (rate < 22) return {bg:'rgba(245,158,11,0.15)',text:'#fbbf24'};
+  if (rate < 25) return {bg:'rgba(245,158,11,0.25)',text:'#f59e0b'};
+  if (rate < 30) return {bg:'rgba(239,68,68,0.2)',text:'#f87171'};
+  return {bg:'rgba(239,68,68,0.35)',text:'#ef4444'};
+}
+
+async function loadDashboard() {
+  const S = await (await fetch('/api/stats')).json();
+  if (!S.by_carrier) { document.getElementById('dash').innerHTML = '<div style="grid-column:span 4;text-align:center;padding:40px;color:var(--dim)">Data nejsou k dispozici</div>'; return; }
+  const d = document.getElementById('dash');
+
+  // Summary
+  const bestH = S.by_hour.reduce((a,b)=>a.delay_rate<b.delay_rate?a:b);
+  const worstH = S.by_hour.reduce((a,b)=>a.delay_rate>b.delay_rate?a:b);
+  d.innerHTML = `
+    <div class="summary">
+      <div class="s-card"><div class="s-num">${(S.total_flights/1e6).toFixed(1)}M</div><div class="s-label">Letů celkem</div></div>
+      <div class="s-card"><div class="s-num">${S.global_delay_rate}%</div><div class="s-label">Míra zpoždění</div></div>
+      <div class="s-card"><div class="s-num">${S.by_carrier.length}</div><div class="s-label">Dopravců</div></div>
+      <div class="s-card"><div class="s-num">${String(bestH.hour).padStart(2,'0')}:00</div><div class="s-label">Nejlepší hodina</div></div>
+      <div class="s-card"><div class="s-num" style="color:var(--red)">${String(worstH.hour).padStart(2,'0')}:00</div><div class="s-label">Nejhorší hodina</div></div>
+    </div>
+
+    <div class="chart-card wide"><div class="cc-title">Zpoždění podle dopravce</div><canvas id="ch-carrier" height="240"></canvas><div class="cc-insight" id="ins-carrier"></div></div>
+    <div class="chart-card wide"><div class="cc-title">Zpoždění podle hodiny odletu</div><canvas id="ch-hour" height="240"></canvas><div class="cc-insight" id="ins-hour"></div></div>
+
+    <div class="chart-card wide"><div class="cc-title">Zpoždění podle měsíce</div><canvas id="ch-month" height="200"></canvas><div class="cc-insight" id="ins-month"></div></div>
+    <div class="chart-card wide"><div class="cc-title">Zpoždění podle dne v týdnu</div><canvas id="ch-dow" height="200"></canvas><div class="cc-insight" id="ins-dow"></div></div>
+
+    <div class="chart-card wide" id="heatmap-wrap"><div class="cc-title">Tepelná mapa: Hodina × Den v týdnu</div><div class="heatmap" id="heatmap"></div><div class="cc-insight" id="ins-heatmap"></div></div>
+    <div class="chart-card"><div class="cc-title" style="color:var(--red)">Top 10 — nejvíce zpoždění</div><ol class="ranking" id="rank-worst"></ol></div>
+    <div class="chart-card"><div class="cc-title" style="color:var(--green)">Top 10 — nejméně zpoždění</div><ol class="ranking" id="rank-best"></ol></div>
+  `;
+
+  Chart.defaults.color='#94a3b8';Chart.defaults.borderColor='#334155';Chart.defaults.font.family='Inter';
+
+  // Carrier
+  const ca=S.by_carrier.sort((a,b)=>b.delay_rate-a.delay_rate);
+  new Chart(document.getElementById('ch-carrier'),{type:'bar',data:{labels:ca.map(c=>c.name),datasets:[{data:ca.map(c=>c.delay_rate),backgroundColor:ca.map(c=>c.delay_rate>25?'#ef444455':c.delay_rate>20?'#f59e0b55':'#22c55e55'),borderColor:ca.map(c=>c.delay_rate>25?'#ef4444':c.delay_rate>20?'#f59e0b':'#22c55e'),borderWidth:1,borderRadius:4}]},options:{indexAxis:'y',responsive:true,plugins:{legend:{display:false}},scales:{x:{grid:{color:'#33415533'},ticks:{callback:v=>v+'%'}},y:{grid:{display:false}}}}});
+  document.getElementById('ins-carrier').innerHTML=`Nejvyšší: <b style="color:var(--red)">${ca[0].name}</b> (${ca[0].delay_rate}%) · Nejnižší: <b style="color:var(--green)">${ca[ca.length-1].name}</b> (${ca[ca.length-1].delay_rate}%)`;
+
+  // Hour
+  new Chart(document.getElementById('ch-hour'),{type:'line',data:{labels:S.by_hour.map(h=>`${String(h.hour).padStart(2,'0')}:00`),datasets:[{data:S.by_hour.map(h=>h.delay_rate),borderColor:'#f59e0b',backgroundColor:'#f59e0b12',fill:true,tension:0.35,pointRadius:4,pointBackgroundColor:'#f59e0b'}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{grid:{color:'#33415533'},ticks:{callback:v=>v+'%'}},x:{grid:{display:false},ticks:{maxRotation:45,font:{size:10}}}}}});
+  document.getElementById('ins-hour').innerHTML=`Nejlepší: <b style="color:var(--green)">${String(bestH.hour).padStart(2,'0')}:00</b> (${bestH.delay_rate}%) · Nejhorší: <b style="color:var(--red)">${String(worstH.hour).padStart(2,'0')}:00</b> (${worstH.delay_rate}%). Ranní lety mají výrazně méně zpoždění — zpoždění se během dne kumulují.`;
+
+  // Month
+  const wM=S.by_month.reduce((a,b)=>a.delay_rate>b.delay_rate?a:b),bM=S.by_month.reduce((a,b)=>a.delay_rate<b.delay_rate?a:b);
+  new Chart(document.getElementById('ch-month'),{type:'line',data:{labels:S.by_month.map(m=>m.name),datasets:[{data:S.by_month.map(m=>m.delay_rate),borderColor:'#3b82f6',backgroundColor:'#3b82f618',fill:true,tension:0.35,pointRadius:5,pointBackgroundColor:'#3b82f6'}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{grid:{color:'#33415533'},ticks:{callback:v=>v+'%'}},x:{grid:{display:false}}}}});
+  document.getElementById('ins-month').innerHTML=`Nejvíce: <b style="color:var(--red)">${wM.name}</b> (${wM.delay_rate}%) · Nejméně: <b style="color:var(--green)">${bM.name}</b> (${bM.delay_rate}%). Letní měsíce a svátky znamenají více zpoždění kvůli vyššímu provozu a bouřkám.`;
+
+  // DOW
+  const wD=S.by_dow.reduce((a,b)=>a.delay_rate>b.delay_rate?a:b),bD=S.by_dow.reduce((a,b)=>a.delay_rate<b.delay_rate?a:b);
+  new Chart(document.getElementById('ch-dow'),{type:'bar',data:{labels:S.by_dow.map(d=>d.name),datasets:[{data:S.by_dow.map(d=>d.delay_rate),backgroundColor:S.by_dow.map(d=>d.delay_rate>22?'#ef444455':'#06b6d455'),borderColor:S.by_dow.map(d=>d.delay_rate>22?'#ef4444':'#06b6d4'),borderWidth:1,borderRadius:6}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{grid:{color:'#33415533'},ticks:{callback:v=>v+'%'}},x:{grid:{display:false}}}}});
+  document.getElementById('ins-dow').innerHTML=`Nejhorší: <b style="color:var(--red)">${wD.name}</b> (${wD.delay_rate}%) · Nejlepší: <b style="color:var(--green)">${bD.name}</b> (${bD.delay_rate}%)`;
+
+  // Heatmap
+  if (S.heatmap) {
+    const hm = document.getElementById('heatmap');
+    // Header row
+    hm.innerHTML = '<div class="hm-label"></div>';
+    DOW_NAMES.forEach(d => { hm.innerHTML += `<div class="hm-header">${d}</div>`; });
+
+    // Build lookup
+    const lookup = {};
+    S.heatmap.forEach(h => { lookup[`${h.hour}_${h.dow}`] = h.delay_rate; });
+
+    // Only show every 2 hours for readability
+    for (let h = 5; h <= 23; h++) {
+      hm.innerHTML += `<div class="hm-label">${String(h).padStart(2,'0')}</div>`;
+      for (let d = 1; d <= 7; d++) {
+        const rate = lookup[`${h}_${d}`] || 0;
+        const col = heatColor(rate);
+        hm.innerHTML += `<div class="hm-cell" style="background:${col.bg};color:${col.text}" title="${DOW_NAMES[d-1]} ${String(h).padStart(2,'0')}:00 — ${rate}%">${rate}</div>`;
+      }
+    }
+
+    // Find best/worst combo
+    let bestCombo = S.heatmap[0], worstCombo = S.heatmap[0];
+    S.heatmap.forEach(h => { if(h.delay_rate < bestCombo.delay_rate) bestCombo=h; if(h.delay_rate > worstCombo.delay_rate) worstCombo=h; });
+    document.getElementById('ins-heatmap').innerHTML=`Nejlepší kombinace: <b style="color:var(--green)">${DOW_NAMES[bestCombo.dow-1]} ${String(bestCombo.hour).padStart(2,'0')}:00</b> (${bestCombo.delay_rate}%) · Nejhorší: <b style="color:var(--red)">${DOW_NAMES[worstCombo.dow-1]} ${String(worstCombo.hour).padStart(2,'0')}:00</b> (${worstCombo.delay_rate}%)`;
+  }
+
+  // Top-10 worst
+  if (S.top_worst) {
+    const maxRate = S.top_worst[0]?.delay_rate || 30;
+    document.getElementById('rank-worst').innerHTML = S.top_worst.map((a,i) =>
+      `<li><span class="rank-num">${i+1}</span><span class="rank-city">${a.city}</span><div class="rank-bar"><div class="rank-fill" style="width:${(a.delay_rate/maxRate*100)}%;background:var(--red)"></div></div><span class="rank-val" style="color:var(--red)">${a.delay_rate}%</span></li>`
+    ).join('');
+  }
+
+  // Top-10 best
+  if (S.top_best) {
+    const maxRate = S.top_worst?.[0]?.delay_rate || 30;
+    document.getElementById('rank-best').innerHTML = S.top_best.map((a,i) =>
+      `<li><span class="rank-num">${i+1}</span><span class="rank-city">${a.city}</span><div class="rank-bar"><div class="rank-fill" style="width:${(a.delay_rate/maxRate*100)}%;background:var(--green)"></div></div><span class="rank-val" style="color:var(--green)">${a.delay_rate}%</span></li>`
+    ).join('');
+  }
+}
+
+loadDashboard();
+</script>
+</body>
+</html>

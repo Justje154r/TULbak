@@ -1,0 +1,50 @@
+# Python
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info
+.pytest_cache
+.venv
+venv/
+env/
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# Git
+.git
+.gitignore
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Trénovací skripty (na produkci nepotrebujeme)
+train_mlp.py
+prepare_web_data.py
+
+# Velke soubory ktere se na Railway nahodi pres jine reseni
+# (zakomentujte pokud chcete vsechno v Docker image)
+# *.csv
+# *.parquet
+
+# Logy
+*.log
+logs/
+
+# Lokalni testy
+test_*.py
+*_test.py
+
+# Dokumentace
+*.md
+!README.md
+
+# Notebooks
+*.ipynb
+.ipynb_checkpoints

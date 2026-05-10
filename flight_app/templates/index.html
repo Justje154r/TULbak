@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="cs" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flight Delay Prediction</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ===== THEME VARIABLES ===== */
+[data-theme="dark"]{--bg:#0f172a;--panel:#1e293b;--panel2:#273548;--panel3:#1a2332;--border:#334155;--text:#e2e8f0;--muted:#94a3b8;--dim:#64748b;--accent:#3b82f6;--accent2:#2563eb;--green:#22c55e;--amber:#f59e0b;--red:#ef4444;--cyan:#06b6d4;--map-bg:#0a0f1e;--card-shadow:0 2px 8px rgba(0,0,0,0.3);--popup-shadow:0 8px 32px rgba(0,0,0,0.5)}
+[data-theme="light"]{--bg:#f1f5f9;--panel:#ffffff;--panel2:#f8fafc;--panel3:#f1f5f9;--border:#e2e8f0;--text:#1e293b;--muted:#64748b;--dim:#94a3b8;--accent:#3b82f6;--accent2:#2563eb;--green:#16a34a;--amber:#d97706;--red:#dc2626;--cyan:#0891b2;--map-bg:#e8edf3;--card-shadow:0 1px 4px rgba(0,0,0,0.08);--popup-shadow:0 4px 16px rgba(0,0,0,0.12)}
+
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);overflow:hidden;height:100vh;transition:background 0.3s,color 0.3s}
+.app{display:flex;height:100vh;flex-direction:column}
+.app-body{display:flex;flex:1;overflow:hidden}
+#map{flex:1;background:var(--map-bg)}
+
+/* Map theme */
+[data-theme="dark"] .leaflet-tile-pane{filter:invert(1) hue-rotate(200deg) brightness(0.8) contrast(1.1) saturate(0.3)}
+[data-theme="light"] .leaflet-tile-pane{filter:none}
+.leaflet-control-zoom a{background:var(--panel)!important;color:var(--text)!important;border-color:var(--border)!important}
+
+/* ===== DASHBOARD STRIP ===== */
+.dashboard-strip{display:flex;gap:0;background:var(--panel);border-bottom:1px solid var(--border);padding:0;overflow:hidden}
+.ds-item{flex:1;padding:10px 16px;border-right:1px solid var(--border);text-align:center}
+.ds-item:last-child{border-right:none}
+.ds-val{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;color:var(--cyan)}
+.ds-label{font-size:8px;color:var(--dim);text-transform:uppercase;letter-spacing:0.06em;margin-top:2px}
+.ds-item.highlight .ds-val{color:var(--green)}
+.ds-item.warning .ds-val{color:var(--red)}
+
+/* ===== PANEL ===== */
+.panel{width:420px;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;z-index:1000;transition:background 0.3s}
+.panel-header{padding:12px 20px 10px;background:var(--panel3);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.logo-row{display:flex;align-items:center;gap:10px}
+.logo-icon{width:30px;height:30px;background:linear-gradient(135deg,var(--accent),var(--cyan));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;color:white;font-weight:700}
+.logo-text h1{font-size:13px;font-weight:700;letter-spacing:-0.02em}
+.logo-text p{font-size:9px;color:var(--dim);margin-top:1px}
+.header-actions{display:flex;gap:6px;align-items:center}
+.theme-toggle{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted);transition:all 0.2s}
+.theme-toggle:hover{border-color:var(--accent);color:var(--text)}
+.theme-toggle svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+
+/* Nav */
+.nav{display:flex;gap:2px;padding:8px 20px 0;background:var(--panel3);border-bottom:1px solid var(--border)}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 6px;border:none;background:transparent;color:var(--dim);cursor:pointer;font-family:'Inter',sans-serif;font-size:9px;font-weight:500;border-bottom:2px solid transparent;transition:all 0.2s}
+.nav-btn:hover{color:var(--muted)}
+.nav-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+.nav-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.panel-body{flex:1;overflow-y:auto;padding:14px 20px}
+.tab-content{display:none}.tab-content.active{display:block}
+
+/* Form */
+.section-title{font-size:12px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.field{margin-bottom:12px}
+.field label{font-size:9px;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;display:block;margin-bottom:4px}
+.field select,.field input{width:100%;padding:8px 10px;background:var(--panel3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Inter',sans-serif;font-size:11px;outline:none;transition:border-color 0.2s}
+.field select:focus,.field input:focus{border-color:var(--accent)}
+.field select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+option{background:var(--panel);color:var(--text)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+.btn{width:100%;padding:10px;border:none;border-radius:8px;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.15s;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+.btn-primary{background:var(--accent);color:white}.btn-primary:hover{background:var(--accent2)}
+.btn-green{background:var(--green);color:white}.btn-green:hover{opacity:0.9}
+.btn-cyan{background:var(--cyan);color:white}.btn-cyan:hover{opacity:0.9}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--muted)}.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.btn:active{transform:translateY(1px)}
+
+/* Cards */
+.card{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer;transition:all 0.15s;box-shadow:var(--card-shadow)}
+.card:hover{border-color:var(--accent)}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.card-route{font-size:12px;font-weight:600}
+.card-route .arrow{color:var(--dim);margin:0 5px;font-size:10px}
+.card-meta{font-size:10px;color:var(--dim);display:flex;gap:8px;align-items:center}
+.carrier-with-logo{display:flex;align-items:center;gap:6px}
+
+/* Expandable card details */
+.card-expand{display:none;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:10px;color:var(--muted);line-height:1.7}
+
+/* Model toggle */
+.model-toggle{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px}
+.model-opt{background:var(--panel3);border:2px solid var(--border);border-radius:10px;padding:10px;text-align:center;cursor:pointer;transition:all 0.15s}
+.model-opt:hover{border-color:var(--muted)}
+.model-opt.active{border-color:var(--accent);background:rgba(59,130,246,0.06)}
+.model-opt.disabled{opacity:0.4;cursor:default;pointer-events:none}
+.model-opt-name{font-size:11px;font-weight:700;margin-bottom:2px}
+.model-opt-acc{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700;color:var(--cyan)}
+.model-opt.active .model-opt-acc{color:var(--accent)}
+.card-expand.open{display:block}
+.card-expand-row{display:flex;justify-content:space-between;padding:2px 0}
+.card-expand-row b{color:var(--text)}
+.card-toggle{font-size:9px;color:var(--accent);cursor:pointer;margin-top:4px;display:inline-flex;align-items:center;gap:3px}
+.card-toggle:hover{text-decoration:underline}
+
+.badge{padding:2px 7px;border-radius:8px;font-size:10px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.badge-low{background:rgba(34,197,94,0.12);color:var(--green)}
+.badge-mid{background:rgba(245,158,11,0.12);color:var(--amber)}
+.badge-high{background:rgba(239,68,68,0.12);color:var(--red)}
+
+/* Prediction result */
+.pred-result{background:var(--panel2);border-radius:12px;padding:18px;text-align:center;border:1px solid var(--border);box-shadow:var(--card-shadow)}
+.pred-value{font-family:'JetBrains Mono',monospace;font-size:44px;font-weight:700;line-height:1}
+.pred-label{font-size:11px;color:var(--muted);margin-top:5px}
+.pred-route{font-size:12px;font-weight:600;margin-top:8px}
+.pred-sub{font-size:10px;color:var(--dim);margin-top:2px}
+.pred-details{display:flex;justify-content:center;gap:14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);font-size:10px;color:var(--dim)}
+.pred-details b{color:var(--text)}
+.pred-actions{display:flex;gap:8px;margin-top:12px}
+.pred-actions .btn{flex:1;padding:8px;font-size:11px}
+
+/* Live */
+.live-card{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;box-shadow:var(--card-shadow)}
+.live-top{display:flex;justify-content:space-between;align-items:flex-start}
+.live-flight{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600}
+.live-airline{font-size:10px;color:var(--dim)}
+.live-route{display:flex;align-items:center;gap:5px;margin-top:7px;font-size:11px;font-weight:500}
+.live-route .dot{width:5px;height:5px;border-radius:50%;background:var(--cyan)}
+.live-route .dash{flex:1;height:1px;background:var(--border)}
+.live-time{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--dim)}
+.status{padding:2px 7px;border-radius:6px;font-size:8px;font-weight:600;text-transform:uppercase;letter-spacing:0.03em}
+.status-scheduled{background:rgba(59,130,246,0.1);color:var(--accent)}
+.status-active{background:rgba(34,197,94,0.1);color:var(--green)}
+.status-landed{background:rgba(148,163,184,0.1);color:var(--dim)}
+.pred-bar{display:flex;align-items:center;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+.pred-bar-label{font-size:8px;color:var(--dim);white-space:nowrap}
+.pred-bar-track{flex:1;height:5px;background:var(--panel3);border-radius:3px;overflow:hidden}
+.pred-bar-fill{height:100%;border-radius:3px}
+.alt-box{margin-top:8px;padding:7px 10px;background:rgba(34,197,94,0.04);border:1px solid rgba(34,197,94,0.12);border-radius:8px}
+.alt-title{font-size:8px;font-weight:600;color:var(--green);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:4px}
+.alt-row{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);padding:1px 0}
+.conn-hub{text-align:center;font-size:9px;color:var(--cyan);font-weight:600;padding:3px 0;margin:3px 0;border-top:1px dashed var(--border);border-bottom:1px dashed var(--border);text-transform:uppercase;letter-spacing:0.04em}
+
+.info-box{font-size:10px;color:var(--dim);padding:8px 10px;background:var(--panel3);border:1px solid var(--border);border-radius:8px;margin-bottom:12px;line-height:1.5}
+.back{font-size:10px;color:var(--accent);cursor:pointer;margin-bottom:8px;display:inline-flex;align-items:center;gap:4px}
+.back:hover{text-decoration:underline}
+.loading{text-align:center;padding:20px;color:var(--dim);font-size:11px}
+.divider{height:1px;background:var(--border);margin:14px 0}
+
+/* Popup */
+.leaflet-popup-content-wrapper{background:var(--panel)!important;color:var(--text)!important;border:1px solid var(--border)!important;border-radius:10px!important;box-shadow:var(--popup-shadow)!important}
+.leaflet-popup-tip{background:var(--panel)!important}
+.leaflet-popup-content{margin:10px 12px!important;font-family:'Inter',sans-serif!important}
+.popup-title{font-size:12px;font-weight:700;margin-bottom:4px}
+.popup-stat{font-size:10px;color:var(--muted);margin-bottom:2px}.popup-stat b{color:var(--text)}
+
+/* Legend */
+.legend{padding:8px 20px;border-top:1px solid var(--border);font-size:9px;color:var(--dim);display:flex;gap:12px;align-items:center}
+.legend-item{display:flex;align-items:center;gap:4px}
+.legend-dot{width:7px;height:7px;border-radius:50%}
+
+/* Chat */
+.chat-fab{position:fixed;bottom:20px;right:20px;width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--cyan));border:none;color:white;cursor:pointer;box-shadow:0 4px 16px rgba(59,130,246,0.35);z-index:2000;display:flex;align-items:center;justify-content:center;transition:transform 0.2s}
+.chat-fab:hover{transform:scale(1.08)}
+.chat-fab svg{width:22px;height:22px;stroke:white;fill:none;stroke-width:2}
+.chat-widget{position:fixed;bottom:78px;right:20px;width:340px;height:440px;background:var(--panel);border:1px solid var(--border);border-radius:14px;box-shadow:var(--popup-shadow);z-index:2000;display:none;flex-direction:column;overflow:hidden}
+.chat-header{padding:10px 14px;background:var(--panel3);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.chat-header-icon{width:24px;height:24px;background:linear-gradient(135deg,var(--accent),var(--cyan));border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;color:white;font-weight:700}
+.chat-header h3{font-size:11px;font-weight:700;flex:1}
+.chat-messages{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:6px}
+.chat-msg{padding:7px 10px;border-radius:8px;font-size:11px;line-height:1.5;max-width:85%;word-wrap:break-word}
+.chat-user{background:var(--accent);color:white;align-self:flex-end;border-bottom-right-radius:3px}
+.chat-bot{background:var(--panel2);color:var(--text);align-self:flex-start;border-bottom-left-radius:3px;border:1px solid var(--border)}
+.chat-input-wrap{padding:8px;border-top:1px solid var(--border);display:flex;gap:6px}
+.chat-input-wrap input{flex:1;padding:7px 10px;background:var(--panel3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Inter',sans-serif;font-size:11px;outline:none}
+.chat-input-wrap input:focus{border-color:var(--accent)}
+.chat-send{width:32px;height:32px;border-radius:8px;background:var(--accent);border:none;color:white;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.chat-send svg{width:14px;height:14px;stroke:white;fill:none;stroke-width:2}
+
+.panel-body::-webkit-scrollbar,.chat-messages::-webkit-scrollbar{width:5px}
+.panel-body::-webkit-scrollbar-thumb,.chat-messages::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.panel-body::-webkit-scrollbar-track,.chat-messages::-webkit-scrollbar-track{background:transparent}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- DASHBOARD STRIP -->
+  <div class="dashboard-strip" id="dashboard-strip">
+    <div class="ds-item"><div class="ds-val" id="ds-flights">—</div><div class="ds-label">Letů celkem</div></div>
+    <div class="ds-item warning"><div class="ds-val" id="ds-delay">—</div><div class="ds-label">Míra zpoždění</div></div>
+    <div class="ds-item highlight"><div class="ds-val" id="ds-best-hour">—</div><div class="ds-label">Nejlepší hodina</div></div>
+    <div class="ds-item"><div class="ds-val" id="ds-airports">—</div><div class="ds-label">Letišť</div></div>
+    <div class="ds-item"><div class="ds-val" id="ds-carriers">—</div><div class="ds-label">Dopravců</div></div>
+  </div>
+
+  <div class="app-body">
+    <!-- PANEL -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="logo-row">
+          <div class="logo-icon">FD</div>
+          <div class="logo-text"><h1>Flight Delay Prediction</h1><p>2.5M letů USA 2024</p></div>
+        </div>
+        <div class="header-actions">
+          <a href="/stats" target="_blank" title="Dashboard statistik" class="theme-toggle"><svg viewBox="0 0 24 24"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg></a>
+          <button class="theme-toggle" onclick="toggleTheme()" title="Přepnout téma" id="theme-btn">
+            <svg viewBox="0 0 24 24" id="theme-icon-dark"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg viewBox="0 0 24 24" id="theme-icon-light" style="display:none"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="nav">
+        <button class="nav-btn active" onclick="switchTab('map',this)"><svg viewBox="0 0 24 24"><path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4-7 4z"/><path d="M8 2v16"/><path d="M16 6v16"/></svg>Mapa</button>
+        <button class="nav-btn" onclick="switchTab('search',this)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>Trasy</button>
+        <button class="nav-btn" onclick="switchTab('predict',this)"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>Predikce</button>
+        <button class="nav-btn" onclick="switchTab('live',this)"><svg viewBox="0 0 24 24"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.4-.1.9.3 1.1L11 12l-2 3H6l-1 1 3 2 2 3 1-1v-3l3-2 3.8 7.2c.2.4.7.5 1.1.3l.5-.3c.4-.2.6-.7.5-1.1z"/></svg>Live</button>
+      </div>
+
+      <div class="panel-body">
+        <!-- MAP -->
+        <div id="tab-map" class="tab-content active">
+          <div class="section-title">Filtrování mapy</div>
+          <div class="field"><label>Datum</label><input type="date" id="f-date" value="2024-07-15"></div>
+          <div class="field-row">
+            <div class="field"><label>Letiště</label><select id="f-origin"><option value="">Všechna</option></select></div>
+            <div class="field"><label>Dopravce</label><select id="f-airline"><option value="">Všichni</option></select></div>
+          </div>
+          <button class="btn btn-primary" onclick="loadRoutes()"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>Zobrazit</button>
+          <div id="route-results" style="margin-top:14px"></div>
+        </div>
+
+        <!-- SEARCH -->
+        <div id="tab-search" class="tab-content">
+          <div class="section-title">Nejbezpečnější trasa</div>
+          <div class="info-box">Model najde přímé lety i přestupy seřazené podle rizika.</div>
+          <div class="field-row">
+            <div class="field"><label>Odkud</label><select id="s-from"><option value="">Vyberte</option></select></div>
+            <div class="field"><label>Kam</label><select id="s-to"><option value="">Vyberte</option></select></div>
+          </div>
+          <div class="field"><label>Datum</label><input type="date" id="s-date" value="2024-07-15"></div>
+          <button class="btn btn-green" onclick="searchSafest()"><svg viewBox="0 0 24 24"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"/><circle cx="12" cy="10" r="3"/></svg>Najít trasu</button>
+          <div id="search-results" style="margin-top:14px"></div>
+        </div>
+
+        <!-- PREDICT -->
+        <div id="tab-predict" class="tab-content">
+          <div class="section-title">Predikce jednoho letu</div>
+          <div class="model-toggle" id="model-toggle">
+            <div class="model-opt active" data-model="catboost" onclick="selectModel('catboost',this)">
+              <div class="model-opt-name">CatBoost</div>
+              <div class="model-opt-acc" id="mt-cb-acc">79.9%</div>
+            </div>
+            <div class="model-opt" data-model="mlp" onclick="selectModel('mlp',this)" id="mt-mlp">
+              <div class="model-opt-name">Neuronová síť</div>
+              <div class="model-opt-acc" id="mt-mlp-acc">—</div>
+            </div>
+          </div>
+          <div class="field"><label>Dopravce</label><select id="p-carrier"></select></div>
+          <div class="field-row">
+            <div class="field"><label>Odkud</label><select id="p-from"><option value="">Vyberte</option></select></div>
+            <div class="field"><label>Kam</label><select id="p-to"><option value="">Vyberte</option></select></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>Datum</label><input type="date" id="p-date" value="2024-07-15"></div>
+            <div class="field"><label>Hodina</label><select id="p-hour"></select></div>
+          </div>
+          <button class="btn btn-primary" onclick="predictSingle()"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>Predikovat</button>
+          <div id="predict-result" style="margin-top:14px"></div>
+        </div>
+
+        <!-- LIVE -->
+        <div id="tab-live" class="tab-content">
+          <div class="section-title">Reálné lety + ML predikce</div>
+          <div class="info-box">Data z AviationStack API. Model predikuje riziko a navrhne alternativy.</div>
+          <div class="field-row">
+            <div class="field"><label>Letiště odletu</label><select id="live-dep"><option value="">Vyberte</option></select></div>
+            <div class="field"><label>Přílet</label><select id="live-arr"><option value="">Všechna</option></select></div>
+          </div>
+          <button class="btn btn-cyan" onclick="loadLiveFlights()"><svg viewBox="0 0 24 24"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.4-.1.9.3 1.1L11 12l-2 3H6l-1 1 3 2 2 3 1-1v-3l3-2 3.8 7.2c.2.4.7.5 1.1.3l.5-.3c.4-.2.6-.7.5-1.1z"/></svg>Načíst lety</button>
+          <div id="live-results" style="margin-top:14px"></div>
+        </div>
+      </div>
+
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>&lt;25%</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--amber)"></div>25–50%</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>&gt;50%</div>
+        <span style="flex:1"></span>
+        <a href="/stats" target="_blank" style="color:var(--accent);font-size:9px;text-decoration:none">Dashboard →</a>
+      </div>
+    </div>
+
+    <div id="map"></div>
+  </div>
+</div>
+
+<!-- Chat -->
+<button class="chat-fab" onclick="toggleChat()" title="AI asistent"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
+<div class="chat-widget" id="chat-widget">
+  <div class="chat-header"><div class="chat-header-icon">AI</div><h3>Letový asistent</h3></div>
+  <div class="chat-messages" id="chat-messages"></div>
+  <div class="chat-input-wrap"><input type="text" id="chat-input" placeholder="Napište zprávu..." onkeydown="if(event.key==='Enter')sendChat()"><button class="chat-send" onclick="sendChat()"><svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></button></div>
+</div>
+
+<script>
+// ===== THEME =====
+function toggleTheme(){
+  const html=document.documentElement;
+  const isDark=html.getAttribute('data-theme')==='dark';
+  html.setAttribute('data-theme',isDark?'light':'dark');
+  document.getElementById('theme-icon-dark').style.display=isDark?'none':'block';
+  document.getElementById('theme-icon-light').style.display=isDark?'block':'none';
+  localStorage.setItem('theme',isDark?'light':'dark');
+}
+// Restore saved theme
+(function(){const t=localStorage.getItem('theme');if(t){document.documentElement.setAttribute('data-theme',t);document.getElementById('theme-icon-dark').style.display=t==='dark'?'block':'none';document.getElementById('theme-icon-light').style.display=t==='light'?'block':'none'}})();
+
+// ===== MAP =====
+const map=L.map('map',{zoomControl:true}).setView([39,-98],4);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OSM'}).addTo(map);
+let AD={},CN={},IATA={},RIATA={};
+let AM=L.layerGroup().addTo(map),RL=L.layerGroup().addTo(map);
+const pc=p=>p<25?'#22c55e':p<50?'#f59e0b':'#ef4444';
+const bc=p=>p<25?'badge-low':p<50?'badge-mid':'badge-high';
+const ar=f=>f>50000?10:f>10000?7:f>5000?6:f>1000?5:3;
+const cd=c=>CN[c]||c;
+const CARRIER_CODE_TO_IATA={0:'AA',1:'AS',2:'B6',3:'DL',4:'F9',5:'G4',6:'HA',7:'MQ',8:'NK',9:'OO',10:'QX',11:'UA',12:'WN',13:'YV',14:'YX'};
+const CARRIER_FULL_NAMES={
+  AA:'American Airlines',AS:'Alaska Airlines',B6:'JetBlue Airways',DL:'Delta Air Lines',
+  F9:'Frontier Airlines',G4:'Allegiant Air',HA:'Hawaiian Airlines',MQ:'Envoy Air (American Eagle)',
+  NK:'Spirit Airlines',OO:'SkyWest Airlines',QX:'Horizon Air (Alaska)',UA:'United Airlines',
+  WN:'Southwest Airlines',YV:'Mesa Airlines',YX:'Republic Airways'
+};
+function carrierIata(c){return CARRIER_CODE_TO_IATA[parseInt(c)]||(typeof c==='string'&&c.length<=3?c.toUpperCase():c)}
+function carrierFull(c){const iata=carrierIata(c);return CARRIER_FULL_NAMES[iata]||cd(c)}
+const CARRIER_COLORS={AA:'#0078D2',AS:'#00467F',B6:'#003DA5',DL:'#C8102E',F9:'#2DB200',G4:'#FFD700',HA:'#7B2D8B',MQ:'#D4001A',NK:'#FFC72C',OO:'#1B3C71',QX:'#008C95',UA:'#002244',WN:'#304CB2',YV:'#E31937',YX:'#003087'};
+function carrierColor(c){const iata=carrierIata(c);return CARRIER_COLORS[iata]||'var(--accent)'}
+function planeIcon(c,big){const sz=big?28:18;const col=carrierColor(c);const iata=carrierIata(c);return `<div style="width:${sz}px;height:${sz}px;background:${col};border-radius:${big?7:5}px;display:flex;align-items:center;justify-content:center;flex-shrink:0" title="${iata||c}"><svg width="${sz*0.6}" height="${sz*0.6}" viewBox="0 0 24 24" fill="white" stroke="none"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div>`}
+function carrierWithLogo(c){return `<span class="carrier-with-logo">${planeIcon(c)}<span>${carrierFull(c)}</span></span>`}
+function adShort(c){return RIATA[c]||(AD[c]?AD[c].city.split(',')[0]:c)}
+function adFull(c){const a=AD[c];const i=RIATA[c];if(!a)return i||c;return i?`${i} — ${a.city}`:a.city}
+function ad(c){const a=AD[c];const i=RIATA[c];return i?`${i} — ${a?a.city:''}`:a?a.city:c}
+
+// ===== INIT =====
+async function init(){
+  AD=await(await fetch('/api/airports')).json();
+  CN=await(await fetch('/api/carriers')).json();
+  const im=await(await fetch('/api/iata-mapping')).json();
+  IATA=im.iata_to_code||{};RIATA=im.code_to_iata||{};
+  const al=Object.values(AD).filter(a=>a.lat).sort((a,b)=>b.total_flights-a.total_flights);
+  ['f-origin','s-from','s-to','p-from','p-to'].forEach(id=>{const s=document.getElementById(id);al.forEach(a=>{const o=document.createElement('option');o.value=a.code;const i=RIATA[a.code];o.textContent=i?`${i} — ${a.city}`:a.city;s.appendChild(o)})});
+  ['live-dep','live-arr'].forEach(id=>{const s=document.getElementById(id);al.filter(a=>RIATA[a.code]).forEach(a=>{const o=document.createElement('option');o.value=RIATA[a.code];o.textContent=`${RIATA[a.code]} — ${a.city}`;s.appendChild(o)})});
+  ['f-airline','p-carrier'].forEach(id=>{const s=document.getElementById(id);Object.entries(CN).sort((a,b)=>a[1].localeCompare(b[1])).forEach(([c,n])=>{const o=document.createElement('option');o.value=c;const full=CARRIER_FULL_NAMES[n];o.textContent=full?`${n} — ${full}`:n;s.appendChild(o)})});
+  const hs=document.getElementById('p-hour');for(let i=0;i<24;i++){const o=document.createElement('option');o.value=i;o.textContent=`${String(i).padStart(2,'0')}:00`;if(i===8)o.selected=true;hs.appendChild(o)}
+  addMarkers(al);loadRoutes();loadDashboard();loadModels();
+}
+
+// ===== DASHBOARD =====
+async function loadDashboard(){
+  try{
+    const s=await(await fetch('/api/stats')).json();
+    if(!s.by_carrier)return;
+    document.getElementById('ds-flights').textContent=(s.total_flights/1e6).toFixed(1)+'M';
+    document.getElementById('ds-delay').textContent=s.global_delay_rate+'%';
+    const best=s.by_hour.reduce((a,b)=>a.delay_rate<b.delay_rate?a:b);
+    document.getElementById('ds-best-hour').textContent=String(best.hour).padStart(2,'0')+':00';
+    document.getElementById('ds-airports').textContent=Object.keys(AD).length;
+    document.getElementById('ds-carriers').textContent=s.by_carrier.length;
+  }catch(e){}
+}
+
+// ===== MARKERS =====
+function addMarkers(list){AM.clearLayers();list.forEach(a=>{if(!a.lat||!a.lon)return;let c='#22c55e';if(a.delay_rate>25)c='#ef4444';else if(a.delay_rate>18)c='#f59e0b';const i=RIATA[a.code];const label=i?`${i} — ${a.city}`:a.city;const m=L.circleMarker([a.lat,a.lon],{radius:ar(a.total_flights),fillColor:c,color:'rgba(0,0,0,0.2)',weight:1,fillOpacity:0.85});m.bindPopup(`<div class="popup-title">${label}</div><div class="popup-stat">Letů: <b>${Number(a.total_flights).toLocaleString()}</b></div><div class="popup-stat">Zpoždění: <b>${a.delay_rate}%</b></div>`);m.bindTooltip(i||a.city.split(',')[0],{permanent:false,direction:'top',offset:[0,-ar(a.total_flights)]});AM.addLayer(m)})}
+function clearR(){RL.clearLayers()}
+function flyTo(o,d){const a=AD[o],b=AD[d];if(a&&b&&a.lat&&b.lat)map.fitBounds([[a.lat,a.lon],[b.lat,b.lon]],{padding:[80,80]})}
+
+// ===== ROUTES =====
+async function loadRoutes(){
+  const origin=document.getElementById('f-origin').value,airline=document.getElementById('f-airline').value,date=document.getElementById('f-date').value;
+  const c=document.getElementById('route-results');c.innerHTML='<div class="loading">Načítání...</div>';clearR();
+  let url=`/api/schedule?date=${date}`;if(origin)url+=`&origin=${origin}`;if(airline)url+=`&airline=${airline}`;
+  let data=await(await fetch(url)).json();if(!origin&&!airline)data=data.slice(0,100);
+  const g={};data.forEach(f=>{const k=`${f.origin}_${f.dest}`;if(!g[k])g[k]={fl:[],mp:100};g[k].fl.push(f);g[k].mp=Math.min(g[k].mp,f.probability)});
+  Object.entries(g).forEach(([k,v])=>{const f=v.fl[0],o=AD[f.origin],d=AD[f.dest];if(!o||!d||!o.lat||!d.lat)return;const l=L.polyline([[o.lat,o.lon],[d.lat,d.lon]],{color:pc(v.mp),weight:1.5,opacity:0.5});l.on('mouseover',function(){this.setStyle({weight:4,opacity:1})});l.on('mouseout',function(){this.setStyle({weight:1.5,opacity:0.5})});l.on('click',function(){showRF(k,v.fl)});RL.addLayer(l)});
+  c.innerHTML=`<div style="font-size:10px;color:var(--dim);margin-bottom:10px">${data.length} letů · ${Object.keys(g).length} tras</div>`;
+  let cardId=0;
+  data.slice(0,30).forEach(f=>{
+    const id='rc'+(cardId++);
+    const o=AD[f.origin]||{},d=AD[f.dest]||{};
+    const dist=o.total_flights?Math.round((routes[`${f.origin}_${f.dest}`]||{}).distance||0):0;
+    c.innerHTML+=`<div class="card" onclick="flyTo('${f.origin}','${f.dest}')">
+      <div class="card-header"><div class="card-route">${adShort(f.origin)} <span class="arrow">→</span> ${adShort(f.dest)}</div><span class="badge ${bc(f.probability)}">${f.probability}%</span></div>
+      <div class="card-meta">${carrierWithLogo(f.carrier)}<span>${String(f.hour).padStart(2,'0')}:00</span></div>
+      <div class="card-toggle" onclick="event.stopPropagation();document.getElementById('${id}').classList.toggle('open')">Podrobnosti ▾</div>
+      <div class="card-expand" id="${id}">
+        <div class="card-expand-row"><span>Dopravce</span><b>${carrierFull(f.carrier)}</b></div>
+        <div class="card-expand-row"><span>Odkud</span><b>${adFull(f.origin)}</b></div>
+        <div class="card-expand-row"><span>Kam</span><b>${adFull(f.dest)}</b></div>
+        <div class="card-expand-row"><span>Odlet</span><b>${String(f.hour).padStart(2,'0')}:00</b></div>
+        ${dist?`<div class="card-expand-row"><span>Vzdálenost</span><b>${dist.toLocaleString()} mi</b></div>`:''}
+        <div class="card-expand-row"><span>Hist. míra zpoždění</span><b>${f.hist_delay_rate}%</b></div>
+        <div class="card-expand-row"><span>ML predikce</span><b style="color:${pc(f.probability)}">${f.probability}%</b></div>
+      </div>
+    </div>`});
+
+}
+function showRF(key,flights){
+  const c=document.getElementById('route-results'),f0=flights[0];
+  const ri=routes[key]||{};
+  c.innerHTML=`<div class="back" onclick="loadRoutes()">← Zpět</div><div class="section-title">${adFull(f0.origin)} → ${adFull(f0.dest)}</div>`;
+  if(ri.distance){c.innerHTML+=`<div style="font-size:10px;color:var(--dim);margin-bottom:12px">Vzdálenost: ${Math.round(ri.distance).toLocaleString()} mi · Hist. míra: ${ri.delay_rate}% · ${ri.total_flights?.toLocaleString()||'—'} letů v datasetu</div>`}
+  let rid=0;
+  flights.sort((a,b)=>a.probability-b.probability).forEach(f=>{
+    const id='rd'+(rid++);
+    c.innerHTML+=`<div class="card">
+      <div class="card-header"><span class="carrier-with-logo">${planeIcon(f.carrier)} <span style="font-size:11px;font-weight:600">${carrierFull(f.carrier)}</span></span><span class="badge ${bc(f.probability)}">${f.probability}%</span></div>
+      <div class="card-meta"><span>Odlet: ${String(f.hour).padStart(2,'0')}:00</span><span>Hist.: ${f.hist_delay_rate}%</span></div>
+      <div class="card-toggle" onclick="document.getElementById('${id}').classList.toggle('open')">Podrobnosti ▾</div>
+      <div class="card-expand" id="${id}">
+        <div class="card-expand-row"><span>Dopravce (IATA)</span><b>${carrierIata(f.carrier)}</b></div>
+        <div class="card-expand-row"><span>Hodina odletu</span><b>${String(f.hour).padStart(2,'0')}:00</b></div>
+        <div class="card-expand-row"><span>Počet letů v datasetu</span><b>${f.freq}</b></div>
+        <div class="card-expand-row"><span>Historická míra zpoždění</span><b>${f.hist_delay_rate}%</b></div>
+        <div class="card-expand-row"><span>ML predikce zpoždění</span><b style="color:${pc(f.probability)}">${f.probability}%</b></div>
+      </div>
+    </div>`})}
+
+// ===== SEARCH =====
+async function searchSafest(){const from=document.getElementById('s-from').value,to=document.getElementById('s-to').value,date=document.getElementById('s-date').value,c=document.getElementById('search-results');if(!from||!to){c.innerHTML='<div class="loading">Vyberte obě letiště</div>';return}c.innerHTML='<div class="loading">Hledání...</div>';clearR();const data=await(await fetch(`/api/safest-route?from=${from}&to=${to}&date=${date}`)).json();if(data.error){c.innerHTML=`<div class="loading">${data.error}</div>`;return}c.innerHTML=`<div style="font-size:13px;font-weight:700;margin-bottom:4px">${adShort(from)} → ${adShort(to)}</div><div style="font-size:10px;color:var(--dim);margin-bottom:12px">${date}</div>`;if(data.direct.length>0){c.innerHTML+=`<div style="font-size:10px;font-weight:600;color:var(--cyan);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.04em">Přímé lety · ${data.direct.length}</div>`;let sid=0;data.direct.forEach(f=>{const id='sd'+(sid++);c.innerHTML+=`<div class="card"><div class="card-header"><span class="carrier-with-logo">${planeIcon(f.carrier)} <span style="font-size:11px;font-weight:600">${carrierFull(f.carrier)}</span></span><span class="badge ${bc(f.probability)}">${f.probability}%</span></div><div class="card-meta"><span>${String(f.hour).padStart(2,'0')}:00</span></div><div class="card-toggle" onclick="document.getElementById('${id}').classList.toggle('open')">Podrobnosti ▾</div><div class="card-expand" id="${id}"><div class="card-expand-row"><span>IATA kód</span><b>${carrierIata(f.carrier)}</b></div><div class="card-expand-row"><span>Odkud</span><b>${adFull(f.origin)}</b></div><div class="card-expand-row"><span>Kam</span><b>${adFull(f.dest)}</b></div><div class="card-expand-row"><span>Hodina</span><b>${String(f.hour).padStart(2,'0')}:00</b></div><div class="card-expand-row"><span>ML predikce</span><b style="color:${pc(f.probability)}">${f.probability}%</b></div></div></div>`})}else{c.innerHTML+='<div style="font-size:10px;color:var(--dim);margin-bottom:12px">Žádné přímé lety</div>'}if(data.connections.length>0){c.innerHTML+=`<div class="divider"></div><div style="font-size:10px;font-weight:600;color:var(--cyan);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.04em">S přestupem · ${data.connections.length}</div>`;data.connections.forEach(cn=>{c.innerHTML+=`<div class="card"><div class="card-header"><span style="font-size:11px;font-weight:600">${adShort(from)} → ${adShort(cn.hub)} → ${adShort(to)}</span><span class="badge ${bc(cn.probability)}">${cn.probability}%</span></div><div class="conn-hub">Přestup: ${cn.hub_city}</div><div class="card-meta"><span class="carrier-with-logo">${planeIcon(cn.leg1.carrier)} ${carrierFull(cn.leg1.carrier)} ${String(cn.leg1.hour).padStart(2,'0')}:00 (${cn.leg1.probability}%)</span></div><div class="card-meta" style="margin-top:4px"><span class="carrier-with-logo">${planeIcon(cn.leg2.carrier)} ${carrierFull(cn.leg2.carrier)} ${String(cn.leg2.hour).padStart(2,'0')}:00 (${cn.leg2.probability}%)</span></div></div>`})}flyTo(from,to);data.direct.slice(0,5).forEach(f=>{const o=AD[f.origin],d=AD[f.dest];if(o&&d&&o.lat&&d.lat)RL.addLayer(L.polyline([[o.lat,o.lon],[d.lat,d.lon]],{color:pc(f.probability),weight:3,opacity:0.8}))});data.connections.slice(0,3).forEach(cn=>{const o=AD[cn.leg1.origin],h=AD[cn.hub],d=AD[cn.leg2.dest];if(!o||!h||!d)return;if(o.lat&&h.lat)RL.addLayer(L.polyline([[o.lat,o.lon],[h.lat,h.lon]],{color:pc(cn.leg1.probability),weight:2,opacity:0.6,dashArray:'8 5'}));if(h.lat&&d.lat)RL.addLayer(L.polyline([[h.lat,h.lon],[d.lat,d.lon]],{color:pc(cn.leg2.probability),weight:2,opacity:0.6,dashArray:'8 5'}))})}
+
+// ===== PREDICT + PDF =====
+let lastPrediction=null;
+let selectedModel='catboost';
+
+function selectModel(m,el){
+  selectedModel=m;
+  document.querySelectorAll('.model-opt').forEach(o=>o.classList.remove('active'));
+  el.classList.add('active');
+}
+
+async function loadModels(){
+  try{
+    const models=await(await fetch('/api/models')).json();
+    if(models.mlp){
+      document.getElementById('mt-mlp-acc').textContent=models.mlp.accuracy+'%';
+      document.getElementById('mt-mlp').classList.remove('disabled');
+    }else{
+      document.getElementById('mt-mlp-acc').textContent='—';
+      document.getElementById('mt-mlp').classList.add('disabled');
+    }
+    if(models.catboost){
+      document.getElementById('mt-cb-acc').textContent=models.catboost.accuracy+'%';
+    }
+  }catch(e){}
+}
+
+async function predictSingle(){
+  const c=document.getElementById('predict-result');
+  const d={origin:document.getElementById('p-from').value,dest:document.getElementById('p-to').value,carrier:document.getElementById('p-carrier').value,date:document.getElementById('p-date').value,hour:document.getElementById('p-hour').value,model:selectedModel};
+  if(!d.origin||!d.dest){c.innerHTML='<div class="loading">Vyberte letiště</div>';return}c.innerHTML='<div class="loading">Predikce...</div>';
+
+  // Predikce oběma modely pro porovnání
+  const r1=await(await fetch('/api/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...d,model:'catboost'})})).json();
+  let r2=null;
+  try{r2=await(await fetch('/api/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...d,model:'mlp'})})).json()}catch(e){}
+
+  const r=selectedModel==='mlp'&&r2&&!r2.error?r2:r1;
+  if(r.error){c.innerHTML=`<div class="loading">${r.error}</div>`;return}
+  const p=r.probability,col=pc(p);
+  lastPrediction={...d,...r,originName:adShort(d.origin),destName:adShort(d.dest),carrierName:carrierFull(d.carrier)};
+
+  let compareHtml='';
+  if(r2&&!r2.error&&r1&&!r1.error){
+    compareHtml=`<div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+      <div style="font-size:10px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:8px">Porovnání modelů</div>
+      <div style="display:flex;gap:8px">
+        <div style="flex:1;background:var(--panel3);border:1px solid ${selectedModel==='catboost'?'var(--accent)':'var(--border)'};border-radius:8px;padding:10px;text-align:center">
+          <div style="font-size:9px;color:var(--dim)">CatBoost</div>
+          <div style="font-family:'JetBrains Mono';font-size:20px;font-weight:700;color:${pc(r1.probability)}">${r1.probability}%</div>
+          <div style="font-size:8px;color:var(--dim)">Acc: 79.9%</div>
+        </div>
+        <div style="flex:1;background:var(--panel3);border:1px solid ${selectedModel==='mlp'?'var(--accent)':'var(--border)'};border-radius:8px;padding:10px;text-align:center">
+          <div style="font-size:9px;color:var(--dim)">Neural Network</div>
+          <div style="font-family:'JetBrains Mono';font-size:20px;font-weight:700;color:${pc(r2.probability)}">${r2.probability}%</div>
+          <div style="font-size:8px;color:var(--dim)">Acc: ${r2.model_metrics?.accuracy||'—'}%</div>
+        </div>
+      </div>
+      <div style="font-size:9px;color:var(--dim);margin-top:6px;text-align:center">Rozdíl: ${Math.abs(r1.probability-r2.probability).toFixed(1)} p.p. · Aktivní: ${r.model}</div>
+    </div>`;
+  }
+
+  c.innerHTML=`<div class="pred-result" style="border-color:${col}33">
+    <div style="font-size:9px;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px">${r.model||'CatBoost'}</div>
+    <div class="pred-value" style="color:${col}">${p}%</div>
+    <div class="pred-label">${r.delayed?'Vysoké riziko zpoždění':'Nízké riziko — pravděpodobně včas'}</div>
+    <div class="pred-route">${adShort(d.origin)} → ${adShort(d.dest)}</div>
+    <div class="pred-sub"><span class="carrier-with-logo" style="justify-content:center">${planeIcon(d.carrier,true)} ${carrierFull(d.carrier)} · ${String(d.hour).padStart(2,'0')}:00 · ${d.date}</span></div>
+    <div class="pred-details"><span>Vzdálenost <b>${Math.round(r.route_info.distance)} mi</b></span><span>Hist. <b>${r.route_info.delay_rate}%</b></span></div>
+    ${compareHtml}
+    <div class="pred-actions">
+      <button class="btn btn-outline" onclick="exportPDF()"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>PDF</button>
+    </div>
+  </div>`;
+  clearR();const o=AD[d.origin],b=AD[d.dest];
+  if(o&&b&&o.lat&&b.lat){RL.addLayer(L.polyline([[o.lat,o.lon],[b.lat,b.lon]],{color:col,weight:4,opacity:0.9}));flyTo(d.origin,d.dest)}
+}
+
+function exportPDF(){
+  if(!lastPrediction)return;
+  const p=lastPrediction;
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><title>Predikce letu</title><style>body{font-family:Arial,sans-serif;padding:40px;color:#1e293b;max-width:700px;margin:0 auto}h1{font-size:20px;color:#3b82f6;margin-bottom:4px}h2{font-size:14px;color:#64748b;font-weight:400;margin-bottom:30px}.big{font-size:64px;font-weight:700;text-align:center;margin:20px 0}.label{text-align:center;font-size:14px;color:#64748b;margin-bottom:24px}.info{display:flex;justify-content:center;gap:30px;margin:16px 0;font-size:13px;color:#64748b}.info b{color:#1e293b}.route{text-align:center;font-size:18px;font-weight:600;margin:10px 0}.sub{text-align:center;font-size:13px;color:#94a3b8}table{width:100%;border-collapse:collapse;margin-top:30px}th,td{text-align:left;padding:8px 12px;border-bottom:1px solid #e2e8f0;font-size:12px}th{color:#64748b;font-weight:600}footer{margin-top:40px;text-align:center;font-size:10px;color:#94a3b8}</style></head><body>
+    <h1>Flight Delay Prediction</h1><h2>Výsledek predikce zpoždění letu</h2>
+    <div class="big" style="color:${pc(p.probability)}">${p.probability}%</div>
+    <div class="label">${p.delayed?'Vysoké riziko zpoždění':'Nízké riziko — pravděpodobně včas'}</div>
+    <div class="route">${p.originName} → ${p.destName}</div>
+    <div class="sub">${p.carrierName} · ${String(p.hour).padStart(2,'0')}:00 · ${p.date}</div>
+    <table><tr><th>Parametr</th><th>Hodnota</th></tr>
+    <tr><td>Dopravce</td><td>${p.carrierName}</td></tr>
+    <tr><td>Letiště odletu</td><td>${p.originName}</td></tr>
+    <tr><td>Letiště příletu</td><td>${p.destName}</td></tr>
+    <tr><td>Datum</td><td>${p.date}</td></tr>
+    <tr><td>Hodina odletu</td><td>${String(p.hour).padStart(2,'0')}:00</td></tr>
+    <tr><td>Vzdálenost</td><td>${Math.round(p.route_info.distance)} mi</td></tr>
+    <tr><td>Historická míra zpoždění</td><td>${p.route_info.delay_rate}%</td></tr>
+    <tr><td>Pravděpodobnost zpoždění (model)</td><td><b>${p.probability}%</b></td></tr>
+    <tr><td>Práh rozhodování</td><td>${p.threshold}%</td></tr>
+    <tr><td>Výsledek</td><td><b>${p.delayed?'ZPOŽDĚNO':'VČAS'}</b></td></tr></table>
+    <footer>Vygenerováno aplikací Flight Delay Prediction · Model: CatBoost (79.9% accuracy) · Data: BTS USA 2024 (2.5M letů)</footer>
+    </body></html>`);
+  w.document.close();
+  setTimeout(()=>w.print(),300);
+}
+
+// ===== LIVE =====
+async function loadLiveFlights(){const dep=document.getElementById('live-dep').value.toUpperCase().trim(),arr=document.getElementById('live-arr').value.toUpperCase().trim();const c=document.getElementById('live-results');if(!dep){c.innerHTML='<div class="loading">Vyberte letiště odletu</div>';return}c.innerHTML='<div class="loading">Načítání...</div>';try{let url=`/api/real-flights?dep=${dep}`;if(arr)url+=`&arr=${arr}`;const resp=await fetch(url);const data=await resp.json();if(data.error){c.innerHTML=`<div class="loading" style="color:var(--red)">${data.error}</div>`;return}if(!data.flights||data.flights.length===0){c.innerHTML='<div class="loading">Žádné lety</div>';return}c.innerHTML=`<div style="font-size:10px;color:var(--dim);margin-bottom:10px">${data.count} letů · ${data.predicted} s predikcí</div>`;const sorted=[...data.flights].sort((a,b)=>{if(a.probability!==null&&b.probability!==null)return a.probability-b.probability;if(a.probability!==null)return-1;return 1});sorted.forEach(f=>{const dt=f.dep_time?new Date(f.dep_time).toLocaleTimeString('cs',{hour:'2-digit',minute:'2-digit'}):'—';let sc='status-scheduled';if(f.status==='active')sc='status-active';else if(f.status==='landed')sc='status-landed';let ph='';if(f.probability!==null){const col=pc(f.probability);ph=`<div class="pred-bar"><div class="pred-bar-label">ML</div><div class="pred-bar-track"><div class="pred-bar-fill" style="width:${Math.min(f.probability,100)}%;background:${col}"></div></div><span class="badge ${bc(f.probability)}">${f.probability}%</span></div>`}else{ph='<div style="margin-top:5px;font-size:8px;color:var(--dim)">Predikce nedostupná</div>'}let ah='';if(f.alternatives&&f.alternatives.length>0){ah=`<div class="alt-box"><div class="alt-title">Alternativy</div>`;f.alternatives.forEach(a=>{ah+=`<div class="alt-row"><span>${a.carrier} · ${String(a.hour).padStart(2,'0')}:00</span><span class="badge badge-low" style="font-size:9px">${a.probability}%</span></div>`});ah+='</div>'}const lid='lc'+Date.now()+Math.random().toString(36).slice(2,6);const depDate=f.dep_time?new Date(f.dep_time).toLocaleDateString('cs',{day:'numeric',month:'short',year:'numeric'}):'—';c.innerHTML+=`<div class="live-card"><div class="live-top"><div class="carrier-with-logo">${planeIcon(f.carrier_code||f.airline_iata||'',true)}<div><div class="live-flight">${f.flight||'—'}</div><div class="live-airline">${f.airline||'—'}</div></div></div><span class="status ${sc}">${f.status||'scheduled'}</span></div><div class="live-route"><span>${f.dep_airport}</span><div class="dot"></div><div class="dash"></div><div class="dot"></div><span>${f.arr_airport||'—'}</span><span class="live-time">${dt}</span></div>${ph}<div class="card-toggle" onclick="document.getElementById('${lid}').classList.toggle('open')">Podrobnosti ▾</div><div class="card-expand" id="${lid}"><div class="card-expand-row"><span>Číslo letu</span><b>${f.flight||'—'}</b></div><div class="card-expand-row"><span>Dopravce</span><b>${f.airline||'—'} (${f.airline_iata||'—'})</b></div><div class="card-expand-row"><span>Odlet</span><b>${f.dep_airport} · ${dt}</b></div><div class="card-expand-row"><span>Přílet</span><b>${f.arr_airport||'—'}</b></div><div class="card-expand-row"><span>Datum</span><b>${depDate}</b></div><div class="card-expand-row"><span>Status</span><b>${f.status||'scheduled'}</b></div>${f.probability!==null?`<div class="card-expand-row"><span>ML predikce</span><b style="color:${pc(f.probability)}">${f.probability}%</b></div>`:''}</div>${ah}</div>`})}catch(e){c.innerHTML=`<div class="loading" style="color:var(--red)">${e.message}</div>`}}
+
+// ===== TABS =====
+function switchTab(n,el){document.querySelectorAll('.nav-btn').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));el.classList.add('active');document.getElementById(`tab-${n}`).classList.add('active')}
+
+// ===== CHAT =====
+let chatHistory=[],chatOpen=false;
+function toggleChat(){const w=document.getElementById('chat-widget');chatOpen=!chatOpen;w.style.display=chatOpen?'flex':'none';if(chatOpen&&chatHistory.length===0)appendChat('assistant','Ahoj! Odkud a kam chcete letět? Poradím vám nejlepší čas a dopravce.')}
+function appendChat(r,t){const m=document.getElementById('chat-messages');m.innerHTML+=`<div class="chat-msg ${r==='user'?'chat-user':'chat-bot'}">${t}</div>`;m.scrollTop=m.scrollHeight}
+async function sendChat(){const i=document.getElementById('chat-input');const msg=i.value.trim();if(!msg)return;i.value='';appendChat('user',msg);chatHistory.push({role:'user',content:msg});const m=document.getElementById('chat-messages');const lid='cl'+Date.now();m.innerHTML+=`<div class="chat-msg chat-bot" id="${lid}" style="opacity:0.5">Přemýšlím...</div>`;m.scrollTop=m.scrollHeight;try{const r=await(await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg,history:chatHistory.slice(-10)})})).json();document.getElementById(lid)?.remove();if(r.error){appendChat('assistant','Chyba: '+r.error)}else{appendChat('assistant',r.reply);chatHistory.push({role:'assistant',content:r.reply})}}catch(e){document.getElementById(lid)?.remove();appendChat('assistant','Chyba: '+e.message)}}
+
+init();
+</script>
+</body>
+</html>

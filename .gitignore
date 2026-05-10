@@ -1,0 +1,21 @@
+@"
+*.parquet
+*.csv
+*.xlsx
+*.xls
+*.cbm
+*.pkl
+*.joblib
+*.onnx
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+temp/
+tmp/
+cache/
+"@ > .gitignore

@@ -1,0 +1,1506 @@
+{
+  "by_carrier": [
+    {
+      "code": "5",
+      "name": "G4",
+      "delay_rate": 30.1,
+      "avg_delay": 19.4,
+      "total": 72638
+    },
+    {
+      "code": "3",
+      "name": "DL",
+      "delay_rate": 27.6,
+      "avg_delay": 18.7,
+      "total": 82360
+    },
+    {
+      "code": "1",
+      "name": "AS",
+      "delay_rate": 27.2,
+      "avg_delay": 19.6,
+      "total": 347858
+    },
+    {
+      "code": "9",
+      "name": "OO",
+      "delay_rate": 25.1,
+      "avg_delay": 15.8,
+      "total": 92108
+    },
+    {
+      "code": "6",
+      "name": "HA",
+      "delay_rate": 23.6,
+      "avg_delay": 14.7,
+      "total": 40223
+    },
+    {
+      "code": "2",
+      "name": "B6",
+      "delay_rate": 22.8,
+      "avg_delay": 8.2,
+      "total": 86578
+    },
+    {
+      "code": "10",
+      "name": "QX",
+      "delay_rate": 22.7,
+      "avg_delay": 13.5,
+      "total": 80773
+    },
+    {
+      "code": "13",
+      "name": "YV",
+      "delay_rate": 21.1,
+      "avg_delay": 12.1,
+      "total": 521489
+    },
+    {
+      "code": "8",
+      "name": "NK",
+      "delay_rate": 21.1,
+      "avg_delay": 10.2,
+      "total": 101088
+    },
+    {
+      "code": "12",
+      "name": "WN",
+      "delay_rate": 20.9,
+      "avg_delay": 12.6,
+      "total": 267221
+    },
+    {
+      "code": "11",
+      "name": "UA",
+      "delay_rate": 19.5,
+      "avg_delay": 11.2,
+      "total": 267371
+    },
+    {
+      "code": "4",
+      "name": "F9",
+      "delay_rate": 18.2,
+      "avg_delay": 10.7,
+      "total": 358331
+    },
+    {
+      "code": "0",
+      "name": "AA",
+      "delay_rate": 16.8,
+      "avg_delay": 9.2,
+      "total": 69042
+    },
+    {
+      "code": "7",
+      "name": "MQ",
+      "delay_rate": 15.7,
+      "avg_delay": 5.3,
+      "total": 29012
+    },
+    {
+      "code": "14",
+      "name": "YX",
+      "delay_rate": 14.9,
+      "avg_delay": 4.4,
+      "total": 103908
+    }
+  ],
+  "by_month": [
+    {
+      "month": 1,
+      "name": "Led",
+      "delay_rate": 25.2,
+      "total": 191649
+    },
+    {
+      "month": 2,
+      "name": "Úno",
+      "delay_rate": 17.0,
+      "total": 181688
+    },
+    {
+      "month": 3,
+      "name": "Bře",
+      "delay_rate": 21.7,
+      "total": 206955
+    },
+    {
+      "month": 4,
+      "name": "Dub",
+      "delay_rate": 19.7,
+      "total": 203719
+    },
+    {
+      "month": 5,
+      "name": "Kvě",
+      "delay_rate": 26.9,
+      "total": 213327
+    },
+    {
+      "month": 6,
+      "name": "Čer",
+      "delay_rate": 25.4,
+      "total": 213993
+    },
+    {
+      "month": 7,
+      "name": "Čvc",
+      "delay_rate": 30.3,
+      "total": 223051
+    },
+    {
+      "month": 8,
+      "name": "Srp",
+      "delay_rate": 23.9,
+      "total": 215643
+    },
+    {
+      "month": 9,
+      "name": "Zář",
+      "delay_rate": 15.8,
+      "total": 203757
+    },
+    {
+      "month": 10,
+      "name": "Říj",
+      "delay_rate": 13.7,
+      "total": 215715
+    },
+    {
+      "month": 11,
+      "name": "Lis",
+      "delay_rate": 15.5,
+      "total": 201267
+    },
+    {
+      "month": 12,
+      "name": "Pro",
+      "delay_rate": 23.2,
+      "total": 249236
+    }
+  ],
+  "by_dow": [
+    {
+      "dow": 1,
+      "name": "Po",
+      "delay_rate": 21.1,
+      "total": 386448
+    },
+    {
+      "dow": 2,
+      "name": "Út",
+      "delay_rate": 18.6,
+      "total": 348637
+    },
+    {
+      "dow": 3,
+      "name": "St",
+      "delay_rate": 19.3,
+      "total": 339719
+    },
+    {
+      "dow": 4,
+      "name": "Čt",
+      "delay_rate": 22.6,
+      "total": 366259
+    },
+    {
+      "dow": 5,
+      "name": "Pá",
+      "delay_rate": 24.1,
+      "total": 371576
+    },
+    {
+      "dow": 6,
+      "name": "So",
+      "delay_rate": 21.8,
+      "total": 329148
+    },
+    {
+      "dow": 7,
+      "name": "Ne",
+      "delay_rate": 23.8,
+      "total": 378213
+    }
+  ],
+  "by_hour": [
+    {
+      "hour": 0,
+      "delay_rate": 20.8,
+      "total": 4165
+    },
+    {
+      "hour": 1,
+      "delay_rate": 22.7,
+      "total": 1432
+    },
+    {
+      "hour": 2,
+      "delay_rate": 23.0,
+      "total": 499
+    },
+    {
+      "hour": 3,
+      "delay_rate": 19.0,
+      "total": 385
+    },
+    {
+      "hour": 4,
+      "delay_rate": 21.5,
+      "total": 181
+    },
+    {
+      "hour": 5,
+      "delay_rate": 9.6,
+      "total": 70302
+    },
+    {
+      "hour": 6,
+      "delay_rate": 10.0,
+      "total": 174598
+    },
+    {
+      "hour": 7,
+      "delay_rate": 13.0,
+      "total": 174627
+    },
+    {
+      "hour": 8,
+      "delay_rate": 14.6,
+      "total": 170876
+    },
+    {
+      "hour": 9,
+      "delay_rate": 16.2,
+      "total": 141703
+    },
+    {
+      "hour": 10,
+      "delay_rate": 17.2,
+      "total": 156625
+    },
+    {
+      "hour": 11,
+      "delay_rate": 18.4,
+      "total": 158918
+    },
+    {
+      "hour": 12,
+      "delay_rate": 19.8,
+      "total": 149420
+    },
+    {
+      "hour": 13,
+      "delay_rate": 22.1,
+      "total": 151800
+    },
+    {
+      "hour": 14,
+      "delay_rate": 24.2,
+      "total": 145753
+    },
+    {
+      "hour": 15,
+      "delay_rate": 25.6,
+      "total": 145951
+    },
+    {
+      "hour": 16,
+      "delay_rate": 27.8,
+      "total": 146750
+    },
+    {
+      "hour": 17,
+      "delay_rate": 28.7,
+      "total": 158655
+    },
+    {
+      "hour": 18,
+      "delay_rate": 30.6,
+      "total": 154679
+    },
+    {
+      "hour": 19,
+      "delay_rate": 31.1,
+      "total": 138058
+    },
+    {
+      "hour": 20,
+      "delay_rate": 31.5,
+      "total": 112622
+    },
+    {
+      "hour": 21,
+      "delay_rate": 29.4,
+      "total": 82908
+    },
+    {
+      "hour": 22,
+      "delay_rate": 28.1,
+      "total": 58847
+    },
+    {
+      "hour": 23,
+      "delay_rate": 22.9,
+      "total": 20246
+    }
+  ],
+  "heatmap": [
+    {
+      "hour": 0,
+      "dow": 1,
+      "delay_rate": 26.1,
+      "total": 694
+    },
+    {
+      "hour": 0,
+      "dow": 2,
+      "delay_rate": 19.7,
+      "total": 599
+    },
+    {
+      "hour": 0,
+      "dow": 3,
+      "delay_rate": 16.7,
+      "total": 532
+    },
+    {
+      "hour": 0,
+      "dow": 4,
+      "delay_rate": 13.2,
+      "total": 546
+    },
+    {
+      "hour": 0,
+      "dow": 5,
+      "delay_rate": 23.9,
+      "total": 593
+    },
+    {
+      "hour": 0,
+      "dow": 6,
+      "delay_rate": 22.5,
+      "total": 663
+    },
+    {
+      "hour": 0,
+      "dow": 7,
+      "delay_rate": 21.4,
+      "total": 538
+    },
+    {
+      "hour": 1,
+      "dow": 1,
+      "delay_rate": 24.8,
+      "total": 214
+    },
+    {
+      "hour": 1,
+      "dow": 2,
+      "delay_rate": 25.5,
+      "total": 196
+    },
+    {
+      "hour": 1,
+      "dow": 3,
+      "delay_rate": 20.6,
+      "total": 204
+    },
+    {
+      "hour": 1,
+      "dow": 4,
+      "delay_rate": 18.8,
+      "total": 176
+    },
+    {
+      "hour": 1,
+      "dow": 5,
+      "delay_rate": 20.2,
+      "total": 228
+    },
+    {
+      "hour": 1,
+      "dow": 6,
+      "delay_rate": 26.2,
+      "total": 221
+    },
+    {
+      "hour": 1,
+      "dow": 7,
+      "delay_rate": 22.3,
+      "total": 193
+    },
+    {
+      "hour": 2,
+      "dow": 1,
+      "delay_rate": 20.3,
+      "total": 69
+    },
+    {
+      "hour": 2,
+      "dow": 2,
+      "delay_rate": 27.6,
+      "total": 76
+    },
+    {
+      "hour": 2,
+      "dow": 3,
+      "delay_rate": 18.2,
+      "total": 66
+    },
+    {
+      "hour": 2,
+      "dow": 4,
+      "delay_rate": 20.9,
+      "total": 67
+    },
+    {
+      "hour": 2,
+      "dow": 5,
+      "delay_rate": 34.6,
+      "total": 81
+    },
+    {
+      "hour": 2,
+      "dow": 6,
+      "delay_rate": 16.9,
+      "total": 65
+    },
+    {
+      "hour": 2,
+      "dow": 7,
+      "delay_rate": 20.0,
+      "total": 75
+    },
+    {
+      "hour": 3,
+      "dow": 1,
+      "delay_rate": 21.2,
+      "total": 52
+    },
+    {
+      "hour": 3,
+      "dow": 2,
+      "delay_rate": 19.7,
+      "total": 76
+    },
+    {
+      "hour": 3,
+      "dow": 3,
+      "delay_rate": 19.6,
+      "total": 46
+    },
+    {
+      "hour": 3,
+      "dow": 4,
+      "delay_rate": 17.3,
+      "total": 52
+    },
+    {
+      "hour": 3,
+      "dow": 5,
+      "delay_rate": 11.3,
+      "total": 53
+    },
+    {
+      "hour": 3,
+      "dow": 6,
+      "delay_rate": 16.1,
+      "total": 56
+    },
+    {
+      "hour": 3,
+      "dow": 7,
+      "delay_rate": 28.0,
+      "total": 50
+    },
+    {
+      "hour": 4,
+      "dow": 1,
+      "delay_rate": 36.7,
+      "total": 30
+    },
+    {
+      "hour": 4,
+      "dow": 2,
+      "delay_rate": 17.9,
+      "total": 28
+    },
+    {
+      "hour": 4,
+      "dow": 3,
+      "delay_rate": 5.0,
+      "total": 20
+    },
+    {
+      "hour": 4,
+      "dow": 4,
+      "delay_rate": 14.8,
+      "total": 27
+    },
+    {
+      "hour": 4,
+      "dow": 5,
+      "delay_rate": 22.2,
+      "total": 18
+    },
+    {
+      "hour": 4,
+      "dow": 6,
+      "delay_rate": 16.1,
+      "total": 31
+    },
+    {
+      "hour": 4,
+      "dow": 7,
+      "delay_rate": 33.3,
+      "total": 27
+    },
+    {
+      "hour": 5,
+      "dow": 1,
+      "delay_rate": 9.2,
+      "total": 11216
+    },
+    {
+      "hour": 5,
+      "dow": 2,
+      "delay_rate": 9.9,
+      "total": 8825
+    },
+    {
+      "hour": 5,
+      "dow": 3,
+      "delay_rate": 8.9,
+      "total": 8518
+    },
+    {
+      "hour": 5,
+      "dow": 4,
+      "delay_rate": 8.2,
+      "total": 10543
+    },
+    {
+      "hour": 5,
+      "dow": 5,
+      "delay_rate": 10.9,
+      "total": 10877
+    },
+    {
+      "hour": 5,
+      "dow": 6,
+      "delay_rate": 10.4,
+      "total": 9649
+    },
+    {
+      "hour": 5,
+      "dow": 7,
+      "delay_rate": 9.3,
+      "total": 10674
+    },
+    {
+      "hour": 6,
+      "dow": 1,
+      "delay_rate": 9.9,
+      "total": 26892
+    },
+    {
+      "hour": 6,
+      "dow": 2,
+      "delay_rate": 9.7,
+      "total": 24886
+    },
+    {
+      "hour": 6,
+      "dow": 3,
+      "delay_rate": 8.7,
+      "total": 23669
+    },
+    {
+      "hour": 6,
+      "dow": 4,
+      "delay_rate": 9.0,
+      "total": 25462
+    },
+    {
+      "hour": 6,
+      "dow": 5,
+      "delay_rate": 11.5,
+      "total": 25990
+    },
+    {
+      "hour": 6,
+      "dow": 6,
+      "delay_rate": 10.9,
+      "total": 23248
+    },
+    {
+      "hour": 6,
+      "dow": 7,
+      "delay_rate": 10.4,
+      "total": 24451
+    },
+    {
+      "hour": 7,
+      "dow": 1,
+      "delay_rate": 12.8,
+      "total": 26324
+    },
+    {
+      "hour": 7,
+      "dow": 2,
+      "delay_rate": 12.3,
+      "total": 24867
+    },
+    {
+      "hour": 7,
+      "dow": 3,
+      "delay_rate": 11.6,
+      "total": 23646
+    },
+    {
+      "hour": 7,
+      "dow": 4,
+      "delay_rate": 12.8,
+      "total": 25362
+    },
+    {
+      "hour": 7,
+      "dow": 5,
+      "delay_rate": 14.7,
+      "total": 25134
+    },
+    {
+      "hour": 7,
+      "dow": 6,
+      "delay_rate": 13.6,
+      "total": 23772
+    },
+    {
+      "hour": 7,
+      "dow": 7,
+      "delay_rate": 13.2,
+      "total": 25522
+    },
+    {
+      "hour": 8,
+      "dow": 1,
+      "delay_rate": 14.2,
+      "total": 25879
+    },
+    {
+      "hour": 8,
+      "dow": 2,
+      "delay_rate": 13.7,
+      "total": 23932
+    },
+    {
+      "hour": 8,
+      "dow": 3,
+      "delay_rate": 12.9,
+      "total": 23338
+    },
+    {
+      "hour": 8,
+      "dow": 4,
+      "delay_rate": 14.6,
+      "total": 24492
+    },
+    {
+      "hour": 8,
+      "dow": 5,
+      "delay_rate": 16.6,
+      "total": 25009
+    },
+    {
+      "hour": 8,
+      "dow": 6,
+      "delay_rate": 15.0,
+      "total": 23678
+    },
+    {
+      "hour": 8,
+      "dow": 7,
+      "delay_rate": 15.1,
+      "total": 24548
+    },
+    {
+      "hour": 9,
+      "dow": 1,
+      "delay_rate": 15.9,
+      "total": 21224
+    },
+    {
+      "hour": 9,
+      "dow": 2,
+      "delay_rate": 14.6,
+      "total": 20230
+    },
+    {
+      "hour": 9,
+      "dow": 3,
+      "delay_rate": 13.8,
+      "total": 19661
+    },
+    {
+      "hour": 9,
+      "dow": 4,
+      "delay_rate": 16.3,
+      "total": 20295
+    },
+    {
+      "hour": 9,
+      "dow": 5,
+      "delay_rate": 17.9,
+      "total": 20420
+    },
+    {
+      "hour": 9,
+      "dow": 6,
+      "delay_rate": 17.7,
+      "total": 19201
+    },
+    {
+      "hour": 9,
+      "dow": 7,
+      "delay_rate": 17.2,
+      "total": 20672
+    },
+    {
+      "hour": 10,
+      "dow": 1,
+      "delay_rate": 16.6,
+      "total": 23728
+    },
+    {
+      "hour": 10,
+      "dow": 2,
+      "delay_rate": 15.2,
+      "total": 22129
+    },
+    {
+      "hour": 10,
+      "dow": 3,
+      "delay_rate": 15.4,
+      "total": 21468
+    },
+    {
+      "hour": 10,
+      "dow": 4,
+      "delay_rate": 17.7,
+      "total": 22668
+    },
+    {
+      "hour": 10,
+      "dow": 5,
+      "delay_rate": 19.6,
+      "total": 22778
+    },
+    {
+      "hour": 10,
+      "dow": 6,
+      "delay_rate": 17.7,
+      "total": 21029
+    },
+    {
+      "hour": 10,
+      "dow": 7,
+      "delay_rate": 18.3,
+      "total": 22825
+    },
+    {
+      "hour": 11,
+      "dow": 1,
+      "delay_rate": 17.8,
+      "total": 23975
+    },
+    {
+      "hour": 11,
+      "dow": 2,
+      "delay_rate": 16.0,
+      "total": 22763
+    },
+    {
+      "hour": 11,
+      "dow": 3,
+      "delay_rate": 16.3,
+      "total": 21957
+    },
+    {
+      "hour": 11,
+      "dow": 4,
+      "delay_rate": 19.0,
+      "total": 22737
+    },
+    {
+      "hour": 11,
+      "dow": 5,
+      "delay_rate": 21.0,
+      "total": 23011
+    },
+    {
+      "hour": 11,
+      "dow": 6,
+      "delay_rate": 19.4,
+      "total": 21110
+    },
+    {
+      "hour": 11,
+      "dow": 7,
+      "delay_rate": 19.3,
+      "total": 23365
+    },
+    {
+      "hour": 12,
+      "dow": 1,
+      "delay_rate": 19.1,
+      "total": 22630
+    },
+    {
+      "hour": 12,
+      "dow": 2,
+      "delay_rate": 17.3,
+      "total": 21199
+    },
+    {
+      "hour": 12,
+      "dow": 3,
+      "delay_rate": 17.2,
+      "total": 20399
+    },
+    {
+      "hour": 12,
+      "dow": 4,
+      "delay_rate": 20.6,
+      "total": 21370
+    },
+    {
+      "hour": 12,
+      "dow": 5,
+      "delay_rate": 22.5,
+      "total": 21659
+    },
+    {
+      "hour": 12,
+      "dow": 6,
+      "delay_rate": 20.6,
+      "total": 19930
+    },
+    {
+      "hour": 12,
+      "dow": 7,
+      "delay_rate": 20.9,
+      "total": 22233
+    },
+    {
+      "hour": 13,
+      "dow": 1,
+      "delay_rate": 21.5,
+      "total": 22580
+    },
+    {
+      "hour": 13,
+      "dow": 2,
+      "delay_rate": 18.7,
+      "total": 21469
+    },
+    {
+      "hour": 13,
+      "dow": 3,
+      "delay_rate": 19.7,
+      "total": 20832
+    },
+    {
+      "hour": 13,
+      "dow": 4,
+      "delay_rate": 22.9,
+      "total": 22078
+    },
+    {
+      "hour": 13,
+      "dow": 5,
+      "delay_rate": 25.2,
+      "total": 22300
+    },
+    {
+      "hour": 13,
+      "dow": 6,
+      "delay_rate": 22.3,
+      "total": 20233
+    },
+    {
+      "hour": 13,
+      "dow": 7,
+      "delay_rate": 24.3,
+      "total": 22308
+    },
+    {
+      "hour": 14,
+      "dow": 1,
+      "delay_rate": 23.5,
+      "total": 22017
+    },
+    {
+      "hour": 14,
+      "dow": 2,
+      "delay_rate": 20.3,
+      "total": 20593
+    },
+    {
+      "hour": 14,
+      "dow": 3,
+      "delay_rate": 21.8,
+      "total": 19840
+    },
+    {
+      "hour": 14,
+      "dow": 4,
+      "delay_rate": 25.7,
+      "total": 21104
+    },
+    {
+      "hour": 14,
+      "dow": 5,
+      "delay_rate": 27.1,
+      "total": 21184
+    },
+    {
+      "hour": 14,
+      "dow": 6,
+      "delay_rate": 24.0,
+      "total": 19507
+    },
+    {
+      "hour": 14,
+      "dow": 7,
+      "delay_rate": 26.8,
+      "total": 21508
+    },
+    {
+      "hour": 15,
+      "dow": 1,
+      "delay_rate": 25.0,
+      "total": 22005
+    },
+    {
+      "hour": 15,
+      "dow": 2,
+      "delay_rate": 21.8,
+      "total": 20508
+    },
+    {
+      "hour": 15,
+      "dow": 3,
+      "delay_rate": 22.7,
+      "total": 20128
+    },
+    {
+      "hour": 15,
+      "dow": 4,
+      "delay_rate": 27.2,
+      "total": 20980
+    },
+    {
+      "hour": 15,
+      "dow": 5,
+      "delay_rate": 29.0,
+      "total": 21273
+    },
+    {
+      "hour": 15,
+      "dow": 6,
+      "delay_rate": 25.3,
+      "total": 19362
+    },
+    {
+      "hour": 15,
+      "dow": 7,
+      "delay_rate": 28.1,
+      "total": 21695
+    },
+    {
+      "hour": 16,
+      "dow": 1,
+      "delay_rate": 26.9,
+      "total": 22428
+    },
+    {
+      "hour": 16,
+      "dow": 2,
+      "delay_rate": 23.2,
+      "total": 20519
+    },
+    {
+      "hour": 16,
+      "dow": 3,
+      "delay_rate": 25.1,
+      "total": 19949
+    },
+    {
+      "hour": 16,
+      "dow": 4,
+      "delay_rate": 29.7,
+      "total": 21031
+    },
+    {
+      "hour": 16,
+      "dow": 5,
+      "delay_rate": 31.1,
+      "total": 21475
+    },
+    {
+      "hour": 16,
+      "dow": 6,
+      "delay_rate": 27.8,
+      "total": 19542
+    },
+    {
+      "hour": 16,
+      "dow": 7,
+      "delay_rate": 30.7,
+      "total": 21806
+    },
+    {
+      "hour": 17,
+      "dow": 1,
+      "delay_rate": 27.9,
+      "total": 24165
+    },
+    {
+      "hour": 17,
+      "dow": 2,
+      "delay_rate": 24.6,
+      "total": 22272
+    },
+    {
+      "hour": 17,
+      "dow": 3,
+      "delay_rate": 26.5,
+      "total": 21747
+    },
+    {
+      "hour": 17,
+      "dow": 4,
+      "delay_rate": 30.7,
+      "total": 22882
+    },
+    {
+      "hour": 17,
+      "dow": 5,
+      "delay_rate": 31.2,
+      "total": 23003
+    },
+    {
+      "hour": 17,
+      "dow": 6,
+      "delay_rate": 28.4,
+      "total": 20481
+    },
+    {
+      "hour": 17,
+      "dow": 7,
+      "delay_rate": 31.7,
+      "total": 24105
+    },
+    {
+      "hour": 18,
+      "dow": 1,
+      "delay_rate": 29.9,
+      "total": 24256
+    },
+    {
+      "hour": 18,
+      "dow": 2,
+      "delay_rate": 25.7,
+      "total": 21122
+    },
+    {
+      "hour": 18,
+      "dow": 3,
+      "delay_rate": 27.6,
+      "total": 20925
+    },
+    {
+      "hour": 18,
+      "dow": 4,
+      "delay_rate": 32.6,
+      "total": 22724
+    },
+    {
+      "hour": 18,
+      "dow": 5,
+      "delay_rate": 33.2,
+      "total": 22981
+    },
+    {
+      "hour": 18,
+      "dow": 6,
+      "delay_rate": 30.8,
+      "total": 19130
+    },
+    {
+      "hour": 18,
+      "dow": 7,
+      "delay_rate": 33.6,
+      "total": 23541
+    },
+    {
+      "hour": 19,
+      "dow": 1,
+      "delay_rate": 30.6,
+      "total": 21807
+    },
+    {
+      "hour": 19,
+      "dow": 2,
+      "delay_rate": 25.8,
+      "total": 18718
+    },
+    {
+      "hour": 19,
+      "dow": 3,
+      "delay_rate": 28.0,
+      "total": 18409
+    },
+    {
+      "hour": 19,
+      "dow": 4,
+      "delay_rate": 32.9,
+      "total": 20565
+    },
+    {
+      "hour": 19,
+      "dow": 5,
+      "delay_rate": 33.2,
+      "total": 20911
+    },
+    {
+      "hour": 19,
+      "dow": 6,
+      "delay_rate": 31.7,
+      "total": 16099
+    },
+    {
+      "hour": 19,
+      "dow": 7,
+      "delay_rate": 34.3,
+      "total": 21549
+    },
+    {
+      "hour": 20,
+      "dow": 1,
+      "delay_rate": 30.4,
+      "total": 18253
+    },
+    {
+      "hour": 20,
+      "dow": 2,
+      "delay_rate": 26.2,
+      "total": 14318
+    },
+    {
+      "hour": 20,
+      "dow": 3,
+      "delay_rate": 27.9,
+      "total": 14514
+    },
+    {
+      "hour": 20,
+      "dow": 4,
+      "delay_rate": 33.3,
+      "total": 16832
+    },
+    {
+      "hour": 20,
+      "dow": 5,
+      "delay_rate": 33.9,
+      "total": 17677
+    },
+    {
+      "hour": 20,
+      "dow": 6,
+      "delay_rate": 31.9,
+      "total": 12506
+    },
+    {
+      "hour": 20,
+      "dow": 7,
+      "delay_rate": 35.4,
+      "total": 18522
+    },
+    {
+      "hour": 21,
+      "dow": 1,
+      "delay_rate": 27.7,
+      "total": 13360
+    },
+    {
+      "hour": 21,
+      "dow": 2,
+      "delay_rate": 24.5,
+      "total": 10038
+    },
+    {
+      "hour": 21,
+      "dow": 3,
+      "delay_rate": 27.4,
+      "total": 10361
+    },
+    {
+      "hour": 21,
+      "dow": 4,
+      "delay_rate": 31.4,
+      "total": 12200
+    },
+    {
+      "hour": 21,
+      "dow": 5,
+      "delay_rate": 30.9,
+      "total": 12676
+    },
+    {
+      "hour": 21,
+      "dow": 6,
+      "delay_rate": 29.6,
+      "total": 10235
+    },
+    {
+      "hour": 21,
+      "dow": 7,
+      "delay_rate": 32.6,
+      "total": 14038
+    },
+    {
+      "hour": 22,
+      "dow": 1,
+      "delay_rate": 26.9,
+      "total": 9535
+    },
+    {
+      "hour": 22,
+      "dow": 2,
+      "delay_rate": 21.4,
+      "total": 6801
+    },
+    {
+      "hour": 22,
+      "dow": 3,
+      "delay_rate": 24.0,
+      "total": 6920
+    },
+    {
+      "hour": 22,
+      "dow": 4,
+      "delay_rate": 29.9,
+      "total": 9039
+    },
+    {
+      "hour": 22,
+      "dow": 5,
+      "delay_rate": 30.2,
+      "total": 9145
+    },
+    {
+      "hour": 22,
+      "dow": 6,
+      "delay_rate": 28.8,
+      "total": 6783
+    },
+    {
+      "hour": 22,
+      "dow": 7,
+      "delay_rate": 32.6,
+      "total": 10624
+    },
+    {
+      "hour": 23,
+      "dow": 1,
+      "delay_rate": 23.3,
+      "total": 3115
+    },
+    {
+      "hour": 23,
+      "dow": 2,
+      "delay_rate": 17.8,
+      "total": 2473
+    },
+    {
+      "hour": 23,
+      "dow": 3,
+      "delay_rate": 19.6,
+      "total": 2570
+    },
+    {
+      "hour": 23,
+      "dow": 4,
+      "delay_rate": 23.7,
+      "total": 3027
+    },
+    {
+      "hour": 23,
+      "dow": 5,
+      "delay_rate": 24.4,
+      "total": 3100
+    },
+    {
+      "hour": 23,
+      "dow": 6,
+      "delay_rate": 22.8,
+      "total": 2617
+    },
+    {
+      "hour": 23,
+      "dow": 7,
+      "delay_rate": 27.0,
+      "total": 3344
+    }
+  ],
+  "top_worst": [
+    {
+      "code": "16",
+      "city": "Aspen, CO",
+      "delay_rate": 33.8,
+      "avg_delay": 20.9,
+      "total": 4979
+    },
+    {
+      "code": "212",
+      "city": "Marquette, MI",
+      "delay_rate": 33.5,
+      "avg_delay": 26.4,
+      "total": 7409
+    },
+    {
+      "code": "116",
+      "city": "Flint, MI",
+      "delay_rate": 33.1,
+      "avg_delay": 23.2,
+      "total": 5724
+    },
+    {
+      "code": "69",
+      "city": "Cody, WY",
+      "delay_rate": 31.9,
+      "avg_delay": 25.8,
+      "total": 24000
+    },
+    {
+      "code": "322",
+      "city": "Texarkana, AR",
+      "delay_rate": 31.2,
+      "avg_delay": 23.0,
+      "total": 3095
+    },
+    {
+      "code": "108",
+      "city": "Key West, FL",
+      "delay_rate": 31.0,
+      "avg_delay": 24.4,
+      "total": 8579
+    },
+    {
+      "code": "157",
+      "city": "Indianapolis, IN",
+      "delay_rate": 29.7,
+      "avg_delay": 22.3,
+      "total": 8762
+    },
+    {
+      "code": "201",
+      "city": "Medford, OR",
+      "delay_rate": 29.7,
+      "avg_delay": 22.0,
+      "total": 12043
+    },
+    {
+      "code": "203",
+      "city": "Manhattan/Ft. Riley, KS",
+      "delay_rate": 29.4,
+      "avg_delay": 19.3,
+      "total": 13429
+    },
+    {
+      "code": "245",
+      "city": "Pensacola, FL",
+      "delay_rate": 28.1,
+      "avg_delay": 20.8,
+      "total": 10619
+    }
+  ],
+  "top_best": [
+    {
+      "code": "123",
+      "city": "Spokane, WA",
+      "delay_rate": 12.9,
+      "avg_delay": 5.2,
+      "total": 1507
+    },
+    {
+      "code": "187",
+      "city": "Little Rock, AR",
+      "delay_rate": 13.0,
+      "avg_delay": 4.7,
+      "total": 6089
+    },
+    {
+      "code": "139",
+      "city": "Gunnison, CO",
+      "delay_rate": 14.3,
+      "avg_delay": 6.2,
+      "total": 1702
+    },
+    {
+      "code": "220",
+      "city": "Jacksonville/Camp Lejeune, NC",
+      "delay_rate": 14.4,
+      "avg_delay": 6.5,
+      "total": 9667
+    },
+    {
+      "code": "184",
+      "city": "New York, NY",
+      "delay_rate": 14.5,
+      "avg_delay": 7.5,
+      "total": 7059
+    },
+    {
+      "code": "248",
+      "city": "Prescott, AZ",
+      "delay_rate": 15.1,
+      "avg_delay": 7.0,
+      "total": 1755
+    },
+    {
+      "code": "259",
+      "city": "Bend/Redmond, OR",
+      "delay_rate": 15.1,
+      "avg_delay": 8.7,
+      "total": 1501
+    },
+    {
+      "code": "13",
+      "city": "Amarillo, TX",
+      "delay_rate": 15.2,
+      "avg_delay": 5.9,
+      "total": 1128
+    },
+    {
+      "code": "119",
+      "city": "Fort Smith, AR",
+      "delay_rate": 15.3,
+      "avg_delay": 6.2,
+      "total": 2554
+    },
+    {
+      "code": "144",
+      "city": "White Plains, NY",
+      "delay_rate": 15.5,
+      "avg_delay": 8.4,
+      "total": 6013
+    }
+  ],
+  "total_flights": 2520000,
+  "total_delayed": 545895,
+  "global_delay_rate": 21.7
+}

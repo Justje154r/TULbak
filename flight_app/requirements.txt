@@ -1,0 +1,7 @@
+flask==3.0.0
+gunicorn==21.2.0
+numpy==2.0.2
+pandas==2.2.3
+scikit-learn==1.6.1
+catboost==1.2.10
+requests==2.31.0
